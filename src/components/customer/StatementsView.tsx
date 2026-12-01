@@ -6,12 +6,21 @@ import { formatCurrency } from '../../utils/currency';
 import { TransactionStatus, TransactionType } from '../../types/banking';
 import { GlassCard } from '../ui/GlassCard';
 
-const STATEMENT_MONTHS = [
-  { key: '2026-11', label: 'November 2026 (Current Cycle)', year: 2026, month: 10 },
-  { key: '2026-10', label: 'October 2026', year: 2026, month: 9 },
-  { key: '2026-09', label: 'September 2026', year: 2026, month: 8 },
-  { key: '2026-08', label: 'August 2026', year: 2026, month: 7 },
-];
+function buildStatementMonths(now = new Date()) {
+  return Array.from({ length: 4 }, (_, index) => {
+    const date = new Date(now.getFullYear(), now.getMonth() - index, 1);
+    const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+    const label = date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+    return {
+      key,
+      label: index === 0 ? `${label} (Current Cycle)` : label,
+      year: date.getFullYear(),
+      month: date.getMonth(),
+    };
+  });
+}
+
+const STATEMENT_MONTHS = buildStatementMonths();
 
 export const StatementsView: React.FC = () => {
   const { currentUser, userAccounts, userTransactions } = useBanking();
